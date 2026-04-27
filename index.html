@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resonant Inductive Coupling: Wireless Power Transfer</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500&display=swap"
+    rel="stylesheet">
+  <script>MathJax = { tex: { inlineMath: [['$', '$']] }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea'] } };</script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --blue: #1a56ff;
+      --blue-lt: #e8eeff;
+      --yellow: #ffe033;
+      --yellow-dk: #c9a800;
+      --coral: #ff4d2e;
+      --coral-lt: #fff0ed;
+      --teal: #00c4a7;
+      --teal-lt: #e0faf6;
+      --ink: #0a0a12;
+      --ink2: #2a2a3a;
+      --ink3: #5a5sa72;
+      --paper: #f5f4f0;
+      --white: #ffffff;
+      --mono: 'IBM Plex Mono', monospace;
+      --display: 'Syne', sans-serif;
+      --body: 'IBM Plex Sans', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6
+    }
+
+    /* NAV */
+    nav {
+      background: var(--ink);
+      padding: 0 2rem;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 99
+    }
+
+    .nav-logo {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--yellow);
+      font-weight: 600;
+      letter-spacing: .06em
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0
+    }
+
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, .5);
+      padding: 0 14px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      letter-spacing: .04em;
+      transition: color .15s;
+      border-bottom: 2px solid transparent
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      border-bottom-color: var(--yellow)
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--ink);
+      color: var(--white);
+      padding: 80px 2rem 0;
+      overflow: hidden
+    }
+
+    .hero-inner {
+      max-width: 1000px;
+      margin: 0 auto
+    }
+
+    .hero-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .hero-kicker::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--yellow);
+      display: inline-block
+    }
+
+    .hero h1 {
+      font-family: var(--display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -.03em;
+      margin-bottom: 2rem
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--yellow)
+    }
+
+    .hero-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: end;
+      padding-bottom: 3rem
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, .65);
+      line-height: 1.7;
+      max-width: 420px
+    }
+
+    .hero-eq-block {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 12px;
+      padding: 1.5rem;
+      font-family: var(--mono);
+      font-size: 1rem
+    }
+
+    .hero-eq-label {
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .35);
+      margin-bottom: .75rem
+    }
+
+    .hero-eq-math {
+      color: var(--yellow);
+      font-size: 1.1rem
+    }
+
+    .hero-byline {
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      margin-top: 2rem;
+      padding: 1.25rem 2rem;
+      margin-left: -2rem;
+      margin-right: -2rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, .3);
+      letter-spacing: .05em
+    }
+
+    /* SECTION WRAPPERS */
+    .section {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 80px 2rem
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--ink3);
+      margin-bottom: .5rem
+    }
+
+    .section h2 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -.025em;
+      line-height: 1.1;
+      margin-bottom: 1.5rem
+    }
+
+    .section p {
+      color: var(--ink2);
+      margin-bottom: 1rem;
+      max-width: 680px
+    }
+
+    .section-h3 {
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 2rem 0 .75rem
+    }
+
+    .section-h3-inverse {
+      font-family: var(--display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 2.5rem 0 .75rem
+    }
+
+    /* COLOR BAND SECTIONS */
+    .band-blue {
+      background: var(--blue)
+    }
+
+    .band-blue .section {
+      color: var(--white)
+    }
+
+    .band-blue .section h2 {
+      color: var(--white)
+    }
+
+    .band-blue .section p {
+      color: rgba(255, 255, 255, .75);
+      max-width: 100%
+    }
+
+    .band-blue .section-label {
+      color: rgba(255, 255, 255, .45)
+    }
+
+    .band-coral {
+      background: var(--coral)
+    }
+
+    .band-coral .section {
+      color: var(--white)
+    }
+
+    .band-coral .section h2 {
+      color: var(--white)
+    }
+
+    .band-coral .section p {
+      color: rgba(255, 255, 255, .8);
+      max-width: 100%
+    }
+
+    .band-coral .section-label {
+      color: rgba(255, 255, 255, .5)
+    }
+
+    .band-teal {
+      background: var(--teal)
+    }
+
+    .band-teal .section {
+      color: var(--ink)
+    }
+
+    .band-teal .section h2 {
+      color: var(--ink)
+    }
+
+    .band-teal .section p {
+      color: var(--ink2);
+      max-width: 100%
+    }
+
+    .band-teal .section-label {
+      color: rgba(0, 0, 0, .45)
+    }
+
+    /* EQ BLOCK */
+    .eq {
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.5rem 0;
+      font-family: var(--mono);
+      overflow-x: auto
+    }
+
+    .eq-label {
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      opacity: .5;
+      margin-bottom: .5rem
+    }
+
+    .eq-white {
+      background: rgba(255, 255, 255, .1);
+      border: 1px solid rgba(255, 255, 255, .15)
+    }
+
+    .eq-white .eq-label {
+      color: #fff
+    }
+
+    .eq-dark {
+      background: var(--ink);
+      border: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .eq-dark .eq-label {
+      color: rgba(255, 255, 255, .5)
+    }
+
+    .eq-paper {
+      background: var(--white);
+      border: 1.5px solid var(--ink);
+      border-radius: 0
+    }
+
+    .eq-paper .eq-label {
+      color: var(--ink3)
+    }
+
+    .eq-yellow {
+      background: var(--yellow);
+      border: none
+    }
+
+    .eq-yellow .eq-label {
+      color: var(--ink3)
+    }
+
+    /* COMPONENT CARDS */
+    .comp-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin: 2rem 0
+    }
+
+    .comp-card {
+      padding: 2rem 1.5rem;
+      transition: transform .2s, filter .2s;
+      cursor: default
+    }
+
+    .comp-card:hover {
+      transform: translateY(-4px);
+      filter: brightness(1.15)
+    }
+
+    .comp-card:nth-child(1) {
+      background: rgba(255, 255, 255, .15)
+    }
+
+    .comp-card:nth-child(2) {
+      background: rgba(255, 255, 255, .08)
+    }
+
+    .comp-card:nth-child(3) {
+      background: rgba(255, 255, 255, .04)
+    }
+
+    .comp-sym {
+      font-family: var(--display);
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: rgba(255, 255, 255, .9);
+      line-height: 1;
+      margin-bottom: .75rem
+    }
+
+    .comp-name {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .5);
+      margin-bottom: .5rem
+    }
+
+    .comp-desc {
+      font-size: .9rem;
+      color: rgba(255, 255, 255, .7)
+    }
+
+    /* ANALOGY GRID */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin: 2rem 0;
+      background: var(--ink2)
+    }
+
+    .analogy-row {
+      display: contents
+    }
+
+    .analogy-cell {
+      background: var(--paper);
+      padding: 1rem 1.25rem;
+      font-size: .9rem
+    }
+
+    .analogy-cell.elec {
+      background: #eee8ff;
+      font-family: var(--mono);
+      font-size: .85rem;
+      font-weight: 600;
+      color: #3c1fa8
+    }
+
+    .analogy-cell.mech {
+      background: #fff3e0;
+      font-size: .9rem;
+      color: #7a4000
+    }
+
+    .analogy-hdr {
+      background: var(--ink) !important;
+      color: #fff !important;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      opacity: .7
+    }
+
+    /* DAMPING CARDS */
+    .damp-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 2rem 0
+    }
+
+    .damp-card {
+      padding: 1.5rem;
+      border-radius: 12px;
+      transition: transform .2s, filter .2s;
+      cursor: default
+    }
+
+    .damp-card:hover {
+      transform: translateY(-4px);
+      filter: brightness(1.12)
+    }
+
+    .damp-ideal {
+      background: rgba(255, 255, 255, .2);
+      color: #fff
+    }
+
+    .damp-over {
+      background: rgba(0, 0, 0, .2);
+      color: rgba(255, 255, 255, .85)
+    }
+
+    .damp-crit {
+      background: rgba(255, 255, 255, .1);
+      color: rgba(255, 255, 255, .6)
+    }
+
+    .damp-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: .75rem;
+      opacity: .7
+    }
+
+    .damp-ideal .damp-tag {
+      color: rgba(255, 255, 255, .7);
+      opacity: 1
+    }
+
+    .damp-h {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .5rem
+    }
+
+    .damp-ideal .damp-h {
+      color: #fff
+    }
+
+    .damp-p {
+      font-size: .875rem;
+      line-height: 1.5
+    }
+
+    .damp-ideal .damp-p {
+      color: rgba(255, 255, 255, .8)
+    }
+
+    /* REACTANCE SPLIT */
+    .reactance-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin: 2rem 0
+    }
+
+    .react-xl {
+      background: rgba(0, 0, 0, .2);
+      color: #fff;
+      padding: 2rem
+    }
+
+    .react-xc {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+      padding: 2rem
+    }
+
+    .react-h {
+      font-family: var(--display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: .5rem
+    }
+
+    .react-formula {
+      font-family: var(--mono);
+      font-size: 1rem;
+      margin: 1rem 0;
+      background: rgba(255, 255, 255, .12);
+      padding: .75rem 1rem;
+      border-radius: 6px
+    }
+
+    .react-desc {
+      font-size: .875rem;
+      opacity: .8
+    }
+
+    /* SIMULATION SECTION */
+    #simulation {
+      background: var(--ink)
+    }
+
+    .sim-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 60px 2rem
+    }
+
+    .sim-inner .section-label {
+      color: rgba(255, 255, 255, .35)
+    }
+
+    .sim-inner h2 {
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -.025em;
+      color: #fff;
+      margin-bottom: .5rem
+    }
+
+    .sim-inner>p {
+      color: rgba(255, 255, 255, .55);
+      margin-bottom: 2.5rem
+    }
+
+    /* SLIDERS */
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-bottom: 2px;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .slider-card {
+      background: var(--ink2);
+      padding: 1.25rem 1.5rem
+    }
+
+    .sl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: .75rem
+    }
+
+    .sl-name {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .45)
+    }
+
+    .sl-val {
+      font-family: var(--display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1
+    }
+
+    .sl-unit {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, .35);
+      margin-left: 4px
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--yellow);
+      height: 3px;
+      cursor: pointer
+    }
+
+    .sl-desc {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: rgba(255, 255, 255, .25);
+      margin-top: .5rem
+    }
+
+    /* METRICS */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-bottom: 2px;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .met {
+      padding: 1.25rem 1.5rem;
+      text-align: center
+    }
+
+    .met:nth-child(1) {
+      background: #0e1a4a
+    }
+
+    .met:nth-child(2) {
+      background: #2a0e0a
+    }
+
+    .met:nth-child(3) {
+      background: #002b2a
+    }
+
+    .met:nth-child(4) {
+      background: #1a1400
+    }
+
+    .met-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .35);
+      margin-bottom: .25rem
+    }
+
+    .met-val {
+      font-family: var(--display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1
+    }
+
+    .met:nth-child(1) .met-val {
+      color: #85b7eb
+    }
+
+    .met:nth-child(2) .met-val {
+      color: #f09595
+    }
+
+    .met:nth-child(3) .met-val {
+      color: #5dcaa5
+    }
+
+    .met:nth-child(4) .met-val {
+      color: var(--yellow)
+    }
+
+    .met-unit {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: rgba(255, 255, 255, .25);
+      margin-top: 2px
+    }
+
+    /* POWER ROW */
+    .power-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 2px;
+      margin-bottom: 2px;
+      background: rgba(255, 255, 255, .06)
+    }
+
+    .power-bulb-cell {
+      background: #111827;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .75rem
+    }
+
+    .bulb-icon {
+      width: 56px;
+      height: 72px;
+      transition: all .3s
+    }
+
+    .power-bar-cell {
+      background: #111827;
+      padding: 1.5rem
+    }
+
+    .pbar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: .5rem
+    }
+
+    .pbar-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .4)
+    }
+
+    .pbar-status {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #fff
+    }
+
+    .pbar-track {
+      background: rgba(255, 255, 255, .08);
+      height: 12px;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: .75rem
+    }
+
+    .pbar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width .25s, background .3s;
+      width: 0%;
+      background: #ffe033
+    }
+
+    .pbar-meta {
+      display: flex;
+      gap: 2rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, .35);
+      margin-top: .75rem
+    }
+
+    .pbar-pct {
+      font-family: var(--display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #fff
+    }
+
+    .pbar-value {
+      color: #fff
+    }
+
+    .receiver-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .25);
+      text-align: center
+    }
+
+    .chart-note {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: rgba(255, 255, 255, .2);
+      text-align: center;
+      padding: .75rem 0 0
+    }
+
+    .eq-paper-soft {
+      margin-top: 1rem;
+      background: rgba(255, 255, 255, .6)
+    }
+
+    /* CHART */
+    .chart-area {
+      background: #0d1117;
+      padding: 1.5rem;
+      position: relative;
+      height: 300px
+    }
+
+    /* REAL WORLD */
+    .rw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 2rem 0
+    }
+
+    .rw-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1.5px solid var(--ink);
+      transition: transform .2s, border-color .2s;
+      cursor: default
+    }
+
+    .rw-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--teal)
+    }
+
+    .rw-badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: var(--teal);
+      color: var(--ink);
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: .75rem
+    }
+
+    .rw-h {
+      font-family: var(--display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .4rem;
+      color: var(--ink)
+    }
+
+    .rw-p {
+      font-size: .875rem;
+      color: var(--ink2);
+      line-height: 1.6
+    }
+
+    /* Q FACTOR CALLOUT */
+    .callout {
+      background: var(--yellow);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2rem;
+      align-items: center
+    }
+
+    .callout-text h3 {
+      font-family: var(--display);
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: .5rem
+    }
+
+    .callout-text p {
+      font-size: .9rem;
+      color: var(--ink2)
+    }
+
+    .callout-q {
+      font-family: var(--display);
+      font-size: 4rem;
+      font-weight: 800;
+      color: var(--ink);
+      opacity: .15;
+      line-height: 1
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--ink);
+      color: rgba(255, 255, 255, .3);
+      text-align: center;
+      padding: 2rem;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .06em
+    }
+
+    /* HAMBURGER + MOBILE NAV */
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      background: none;
+      border: none
+    }
+
+    .nav-hamburger span {
+      width: 22px;
+      height: 2px;
+      background: rgba(255, 255, 255, .7);
+      display: block;
+      transition: transform .2s, opacity .2s
+    }
+
+    .nav-hamburger.open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg)
+    }
+
+    .nav-hamburger.open span:nth-child(2) {
+      opacity: 0
+    }
+
+    .nav-hamburger.open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg)
+    }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 52px;
+      left: 0;
+      right: 0;
+      background: var(--ink);
+      z-index: 98;
+      border-top: 1px solid rgba(255, 255, 255, .08)
+    }
+
+    .mobile-nav.open {
+      display: block
+    }
+
+    .mobile-nav a {
+      display: block;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, .6);
+      padding: 16px 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      text-decoration: none;
+      letter-spacing: .04em
+    }
+
+    .mobile-nav a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .04)
+    }
+
+    @media(max-width:900px) {
+
+      .comp-cards,
+      .damp-row {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    @media(max-width:680px) {
+      nav .nav-links {
+        display: none
+      }
+
+      .nav-hamburger {
+        display: flex
+      }
+
+      .hero-cols,
+      .comp-cards,
+      .sliders,
+      .damp-row,
+      .reactance-split,
+      .rw-grid,
+      .analogy-grid,
+      .power-row {
+        grid-template-columns: 1fr
+      }
+
+      .section {
+        padding: 60px 1.25rem
+      }
+
+      .hero {
+        padding: 60px 1.25rem 0
+      }
+
+      .sim-inner {
+        padding: 40px 1.25rem
+      }
+
+      .callout {
+        grid-template-columns: 1fr
+      }
+
+      .callout-q {
+        display: none
+      }
+
+      .pbar-meta {
+        flex-wrap: wrap;
+        gap: .5rem
+      }
+
+      .hero-eq-block {
+        overflow-x: auto
+      }
+
+      .power-bulb-cell {
+        flex-direction: row;
+        padding: 1rem 1.5rem;
+        gap: 1rem
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <span class="nav-logo">RIC &amp; WPT / Spring 2026</span>
+    <div class="nav-links">
+      <a href="#foundation">Foundation</a>
+      <a href="#resonance">Resonance</a>
+      <a href="#hardware">Hardware</a>
+      <a href="#deepdive">Impedance</a>
+      <a href="#simulation">Simulator</a>
+      <a href="#realworld">Real World</a>
+    </div>
+    <button type="button" class="nav-hamburger" id="nav-toggle" aria-label="Open navigation menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#foundation" class="mob-link">Foundation</a>
+    <a href="#resonance" class="mob-link">Resonance</a>
+    <a href="#hardware" class="mob-link">Hardware</a>
+    <a href="#deepdive" class="mob-link">Impedance</a>
+    <a href="#simulation" class="mob-link">Simulator</a>
+    <a href="#realworld" class="mob-link">Real World</a>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-kicker">Spring 2026 — Physics Project</div>
+      <h1>Wireless Power<br>Transfer via<br><em>Resonance</em></h1>
+      <div class="hero-cols">
+        <p class="hero-desc">Your phone charges without a cable because of a 160-year-old law and one physical
+          phenomenon: resonance. Below is the path from Faraday's equations to a Qi charger.</p>
+        <div class="hero-eq-block">
+          <div class="hero-eq-label">Governing equation / series RLC circuit</div>
+          <div class="hero-eq-math">$$Lq'' + Rq' + \tfrac{1}{C}q = E(t)$$</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-byline">RLC circuits &nbsp;·&nbsp; Faraday's law &nbsp;·&nbsp; mutual induction &nbsp;·&nbsp; impedance &nbsp;·&nbsp; Q-factor &nbsp;·&nbsp; Qi standard</div>
+  </div>
+
+  <!-- SECTION 1: FOUNDATION -->
+  <div id="foundation">
+    <div class="section">
+      <div class="section-label">Foundation</div>
+      <h2>Basic Physics of Induction</h2>
+      <p>Before resonance makes sense, it helps to be clear on what's actually happening in the magnetic field. Three
+        ideas underpin everything that follows.</p>
+
+      <h3 class="section-h3">Magnetic Flux</h3>
+      <p>Flux counts how many magnetic field lines thread through a coil. Think of it as a measure of how much of the
+        transmitter's field the receiver actually intercepts.</p>
+      <div class="eq eq-paper">
+        <div class="eq-label">Magnetic flux</div>
+        $$\Phi_B = B \cdot A \cdot \cos\theta$$
+      </div>
+      <p>In wireless charging, the transmitter coil creates flux and the receiver coil must intercept it. More flux
+        linkage = more induced voltage = more power transferred.</p>
+
+      <h3 class="section-h3">Faraday's Law of Induction</h3>
+      <p>A changing magnetic flux induces a voltage. Static field, zero voltage. This is why wireless chargers run on
+        AC: a DC source produces constant flux, so nothing gets induced in the receiver coil.</p>
+      <div class="eq eq-paper">
+        <div class="eq-label">Faraday's Law</div>
+        $$\mathcal{E} = -\frac{d\Phi_B}{dt}$$
+      </div>
+
+      <h3 class="section-h3">The Distance Problem</h3>
+      <p>At distances greater than the coil diameter, magnetic field strength falls off as $\sim 1/r^3$. The coupling
+        factor $k$ drops to near zero within a few centimeters. Without resonance, useful power transfer requires
+        near-contact. Resonance is how engineers get around this.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 2: RESONANCE -->
+  <div id="resonance">
+    <div class="section">
+      <div class="section-label">Resonance</div>
+      <h2>What is Resonance?</h2>
+      <p>Every system that can store and release energy has a natural frequency — the rate at which it tends to oscillate
+        when disturbed. Drive it at that frequency and amplitude builds. Drive it at the wrong rate and energy
+        dissipates faster than it accumulates.</p>
+      <p>A playground swing is the easiest way to see this. Push it at random intervals and it barely moves. Push it at
+        the same rate it naturally swings and the amplitude grows with each cycle. The timing matches the system's own
+        rhythm, so energy accumulates instead of canceling out.</p>
+      <p>In an RLC circuit, the inductor and capacitor trade energy back and forth. The inductor stores it in a magnetic
+        field, the capacitor stores it in an electric field. They have a natural frequency at which this exchange is
+        perfectly timed:</p>
+      <div class="eq eq-paper">
+        <div class="eq-label">Natural resonant frequency</div>
+        $$f_0 = \frac{1}{2\pi\sqrt{LC}}$$
+      </div>
+      <p>At $f_0$ the reactive terms cancel completely and current reaches its maximum. Off it, they fight each other
+        and current drops sharply. That steep peak is the mechanism wireless power relies on.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 3: HARDWARE (BLUE) -->
+  <div class="band-blue" id="hardware">
+    <div class="section">
+      <div class="section-label">Hardware</div>
+      <h2>RLC Components &amp; the Mass-Spring Analogy</h2>
+      <p>An RLC circuit has three elements. Each one maps directly to a term in the governing differential equation.</p>
+
+      <div class="comp-cards">
+        <div class="comp-card">
+          <div class="comp-sym">R</div>
+          <div class="comp-name">Resistance</div>
+          <p class="comp-desc">The wire's inherent friction. Energy is lost as heat every cycle. Lowers the Q-factor and
+            broadens the resonant peak.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-sym">L</div>
+          <div class="comp-name">Inductance</div>
+          <p class="comp-desc">The charging coils. Stores energy in a magnetic field. Acts as the circuit's inertia:
+            opposes changes in current.</p>
+        </div>
+        <div class="comp-card">
+          <div class="comp-sym">C</div>
+          <div class="comp-name">Capacitance</div>
+          <p class="comp-desc">An added capacitor. Stores energy in an electric field. Acts as the restoring force that
+            pulls charge back toward equilibrium.</p>
+        </div>
+      </div>
+
+      <h3 class="section-h3-inverse">Kirchhoff's Voltage Law → Second-Order ODE</h3>
+      <p>Sum the voltage drops around the loop and set equal to source voltage. Since $I = dq/dt$:</p>
+      <div class="eq eq-white">
+        <div class="eq-label">Series RLC / KVL applied</div>
+        $$L\frac{dI}{dt} + RI + \frac{1}{C}q = E(t) \quad\Longrightarrow\quad Lq'' + Rq' + \frac{1}{C}q = E(t)$$
+      </div>
+
+      <h3 class="section-h3-inverse">The Mass-Spring Analogy</h3>
+      <p>The RLC ODE is structurally identical to a damped harmonic oscillator. Every term has a mechanical twin:</p>
+
+      <div class="analogy-grid">
+        <div class="analogy-cell analogy-hdr">Electrical (RLC)</div>
+        <div class="analogy-cell analogy-hdr">Mechanical (Mass-Spring)</div>
+        <div class="analogy-cell elec">Inductance L</div>
+        <div class="analogy-cell mech">Mass m, inertia, resists change</div>
+        <div class="analogy-cell elec">Resistance R</div>
+        <div class="analogy-cell mech">Damping b, friction, drains energy</div>
+        <div class="analogy-cell elec">1/C (inverse capacitance)</div>
+        <div class="analogy-cell mech">Spring constant k, restoring force</div>
+        <div class="analogy-cell elec">Charge q</div>
+        <div class="analogy-cell mech">Displacement x</div>
+        <div class="analogy-cell elec">EMF E(t)</div>
+        <div class="analogy-cell mech">Driving force F(t)</div>
+      </div>
+
+      <h3 class="section-h3-inverse">Damping parameters from the ODE</h3>
+      <div class="eq eq-white">
+        <div class="eq-label">Damping factor</div>
+        $$\alpha = \frac{R}{2L}$$
+      </div>
+      <div class="eq eq-white">
+        <div class="eq-label">Natural resonant angular frequency</div>
+        $$\omega_0 = \frac{1}{\sqrt{LC}}$$
+      </div>
+
+      <div class="damp-row">
+        <div class="damp-card damp-ideal">
+          <div class="damp-tag">★ Ideal for WPT</div>
+          <div class="damp-h">Underdamped</div>
+          <p class="damp-p">$\alpha &lt; \omega_0$: current rings and decays as a damped sine. Maintains the oscillating
+            B-field needed for wireless power.</p>
+        </div>
+        <div class="damp-card damp-over">
+          <div class="damp-tag">Non-ideal</div>
+          <div class="damp-h">Overdamped</div>
+          <p class="damp-p">$\alpha &gt; \omega_0$: high R kills the oscillation. Current decays without ringing. No
+            oscillation, no wireless power.</p>
+        </div>
+        <div class="damp-card damp-crit">
+          <div class="damp-tag">Boundary</div>
+          <div class="damp-h">Critically damped</div>
+          <p class="damp-p">$\alpha = \omega_0$: fastest return to equilibrium, no overshoot. Useful in control systems,
+            not WPT.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: DEEP DIVE (CORAL) -->
+  <div class="band-coral" id="deepdive">
+    <div class="section">
+      <div class="section-label">Deep Dive</div>
+      <h2>Impedance Cancellation &amp; Maximum Power Transfer</h2>
+      <p>Resonance works by canceling the two reactive terms in the impedance equation. When they cancel, $Z$ collapses
+        to just $R$, current peaks, and the magnetic field gets strong enough to bridge the air gap.</p>
+
+      <div class="reactance-split">
+        <div class="react-xl">
+          <div class="react-h">Inductive Reactance $X_L$</div>
+          <div class="react-formula">$X_L = 2\pi f L$</div>
+          <p class="react-desc">Opposition from the inductor. <strong>Rises with frequency.</strong> The coil fights
+            harder against faster-changing currents.</p>
+        </div>
+        <div class="react-xc">
+          <div class="react-h">Capacitive Reactance $X_C$</div>
+          <div class="react-formula">$X_C = \dfrac{1}{2\pi f C}$</div>
+          <p class="react-desc">Opposition from the capacitor. <strong>Falls with frequency.</strong> The cap passes
+            higher-frequency signals more easily.</p>
+        </div>
+      </div>
+
+      <h3 class="section-h3-inverse">Total Impedance</h3>
+      <p>Impedance combines DC resistance with net reactance. The $(X_L - X_C)$ term is what resonance eliminates:</p>
+      <div class="eq eq-white">
+        <div class="eq-label">Total impedance</div>
+        $$Z = \sqrt{R^2 + (X_L - X_C)^2}$$
+      </div>
+
+      <h3 class="section-h3-inverse">The resonant condition: $X_L = X_C$</h3>
+      <p>At the resonant frequency $f_0$, the reactances cancel exactly: $(X_L - X_C) = 0$, so $Z$ reduces to just $R$.
+        The inductor and capacitor effectively vanish from the circuit.</p>
+      <div class="eq eq-white">
+        <div class="eq-label">Resonant frequency</div>
+        $$f_0 = \frac{1}{2\pi\sqrt{LC}}$$
+      </div>
+      <p>By Ohm's Law, $I = V/Z$. With $Z$ at its minimum ($= R$), current hits its peak. That surge drives a much
+        stronger oscillating B-field, enough to bridge the air gap that kills a standard induction signal.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 4: SIMULATION -->
+  <div id="simulation">
+    <div class="sim-inner">
+      <div class="section-label">Simulator</div>
+      <h2>RLC Circuit Simulator</h2>
+      <p>Drag the sliders. Watch $Z$ collapse and current spike exactly at $f_0 = 1/(2\pi\sqrt{LC})$.</p>
+
+      <div class="sliders">
+        <div class="slider-card">
+          <div class="sl-top">
+            <span class="sl-name">Inductance L</span>
+            <span><span class="sl-val" id="v-L">10.0</span><span class="sl-unit">mH</span></span>
+          </div>
+          <input type="range" id="s-L" min="1" max="50" step="0.5" value="10">
+          <div class="sl-desc">Coil inductance: shifts f₀ and sets inertia</div>
+        </div>
+        <div class="slider-card">
+          <div class="sl-top">
+            <span class="sl-name">Capacitance C</span>
+            <span><span class="sl-val" id="v-C">100</span><span class="sl-unit">μF</span></span>
+          </div>
+          <input type="range" id="s-C" min="10" max="500" step="5" value="100">
+          <div class="sl-desc">Capacitor: restoring force, tunes f₀</div>
+        </div>
+        <div class="slider-card">
+          <div class="sl-top">
+            <span class="sl-name">Resistance R</span>
+            <span><span class="sl-val" id="v-R">5.0</span><span class="sl-unit">Ω</span></span>
+          </div>
+          <input type="range" id="s-R" min="0.5" max="30" step="0.5" value="5">
+          <div class="sl-desc">Wire resistance: sets Q-factor and peak width</div>
+        </div>
+        <div class="slider-card">
+          <div class="sl-top">
+            <span class="sl-name">Drive Frequency f</span>
+            <span><span class="sl-val" id="v-f">100</span><span class="sl-unit">Hz</span></span>
+          </div>
+          <input type="range" id="s-f" min="10" max="1000" step="5" value="100">
+          <div class="sl-desc">Transmitter operating frequency</div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="met">
+          <div class="met-label">X_L / Inductive reactance</div>
+          <div class="met-val" id="m-XL">—</div>
+          <div class="met-unit">Ω</div>
+        </div>
+        <div class="met">
+          <div class="met-label">X_C / Capacitive reactance</div>
+          <div class="met-val" id="m-XC">—</div>
+          <div class="met-unit">Ω</div>
+        </div>
+        <div class="met">
+          <div class="met-label">Z / Total impedance</div>
+          <div class="met-val" id="m-Z">—</div>
+          <div class="met-unit">Ω</div>
+        </div>
+        <div class="met">
+          <div class="met-label">I / Current (V = 1 V)</div>
+          <div class="met-val" id="m-I">—</div>
+          <div class="met-unit">Amperes</div>
+        </div>
+      </div>
+
+      <div class="power-row">
+        <div class="power-bulb-cell">
+          <svg class="bulb-icon" id="bulb" viewBox="0 0 56 72" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="28" cy="28" rx="22" ry="22" id="bulb-body" fill="#1a1a2e" stroke="#333" stroke-width="1.5" />
+            <rect x="19" y="48" width="18" height="4" rx="2" fill="#222" />
+            <rect x="21" y="53" width="14" height="4" rx="2" fill="#222" />
+            <rect x="23" y="58" width="10" height="4" rx="2" fill="#222" />
+            <polyline points="22,28 28,35 34,28" id="filament" fill="none" stroke="#444" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <line x1="28" y1="35" x2="28" y2="42" id="filament2" stroke="#444" stroke-width="2"
+              stroke-linecap="round" />
+          </svg>
+          <div class="receiver-label">Receiver coil</div>
+        </div>
+        <div class="power-bar-cell">
+          <div class="pbar-top">
+            <span class="pbar-label">Transfer efficiency</span>
+            <span class="pbar-pct" id="pbar-pct">0%</span>
+          </div>
+          <div class="pbar-track">
+            <div class="pbar-fill" id="pbar-fill"></div>
+          </div>
+          <div class="pbar-status" id="pbar-status">Off resonance</div>
+          <div class="pbar-meta">
+            <span>f₀ (resonant) = <span class="pbar-value" id="f0-val">—</span> Hz</span>
+            <span>f (drive) = <span class="pbar-value" id="f-val">—</span> Hz</span>
+            <span>Δf = <span class="pbar-value" id="df-val">—</span> Hz</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-area">
+        <canvas id="rchart" role="img"
+          aria-label="Resonance curve: current vs frequency for the configured RLC circuit. Current peaks sharply at the resonant frequency f₀.">Current
+          vs. frequency. Peak at f₀ = 1/(2π√LC).</canvas>
+      </div>
+      <div class="chart-note">Blue dot = your drive frequency &nbsp;·&nbsp; Curve shifts in real time as you move
+        sliders</div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: REAL WORLD (TEAL) -->
+  <div class="band-teal" id="realworld">
+    <div class="section">
+      <div class="section-label">Real World</div>
+      <h2>Qi Standard &amp; TDK Components</h2>
+      <p>The same equations are in every wireless charger sold today. Here is where the theory meets actual product
+        constraints.</p>
+
+      <div class="rw-grid">
+        <div class="rw-card">
+          <span class="rw-badge">Qi standard</span>
+          <div class="rw-h">Universal wireless charging</div>
+          <p class="rw-p">Developed by the Wireless Power Consortium. Early Qi used simple inductive coupling requiring
+            near-perfect alignment. Modern Qi uses resonant coupling, enabling positional freedom between transmitter
+            and receiver.</p>
+        </div>
+        <div class="rw-card">
+          <span class="rw-badge">TDK components</span>
+          <div class="rw-h">High-Q coil engineering</div>
+          <p class="rw-p">TDK designs inductors with a high Quality Factor (Q) to minimize energy loss and sharpen the
+            resonant peak. Thin magnetic shielding sheets direct flux toward the receiver and prevent interference with
+            sensitive internal electronics.</p>
+        </div>
+        <div class="rw-card">
+          <span class="rw-badge">Spatial freedom</span>
+          <div class="rw-h">Off-axis tolerance</div>
+          <p class="rw-p">When both coils are tuned to the same $f_0$, the receiver can be further away or misaligned
+            and still draw power. A significant improvement over standard induction's millimeter-scale tolerance.</p>
+        </div>
+        <div class="rw-card">
+          <span class="rw-badge">One-to-many</span>
+          <div class="rw-h">Multi-device charging</div>
+          <p class="rw-p">A single transmitter can charge multiple receivers simultaneously, provided all are tuned to
+            the same resonant frequency. Also enables power transfer through non-metallic materials (wood, thick
+            plastic) more effectively than standard induction.</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-text">
+          <h3>The Quality Factor Q</h3>
+          <p>Q measures how sharp the resonant peak is. A high Q means little energy is lost per cycle — the circuit
+            stays selective and efficient. Most of the engineering effort in WPT coil design goes into maximizing it.</p>
+          <div class="eq eq-paper eq-paper-soft">
+            <div class="eq-label">Quality factor</div>
+            $$Q = \frac{\omega_0 L}{R} = \frac{1}{R}\sqrt{\frac{L}{C}}$$
+          </div>
+        </div>
+        <div class="callout-q">Q</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Resonant Inductive Coupling &nbsp;—&nbsp; Spring 2026</footer>
+
+  <script>
+    const sL = document.getElementById('s-L'), sC = document.getElementById('s-C'), sR = document.getElementById('s-R'), sF = document.getElementById('s-f');
+    let chart = null;
+
+    function calcI(f, L, C, R) { const w = 2 * Math.PI * f, XL = w * L, XC = 1 / (w * C), Z = Math.sqrt(R * R + (XL - XC) ** 2); return { XL, XC, Z, I: 1 / Z }; }
+
+    function buildCurve(L, C, R) {
+      const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+      const fMin = Math.max(5, f0 * 0.12), fMax = f0 * 5, N = 350;
+      const labels = [], data = [];
+      for (let i = 0; i < N; i++) { const f = fMin + (fMax - fMin) * i / (N - 1); labels.push(f.toFixed(1)); data.push(calcI(f, L, C, R).I); }
+      return { labels, data, f0 };
+    }
+
+    function nearestIdx(labels, fDrive) { let b = 0, bd = Infinity; labels.forEach((v, i) => { const d = Math.abs(parseFloat(v) - fDrive); if (d < bd) { bd = d; b = i; } }); return b; }
+
+    function update() {
+      const L = parseFloat(sL.value) * 1e-3, C = parseFloat(sC.value) * 1e-6, R = parseFloat(sR.value), f = parseFloat(sF.value);
+      document.getElementById('v-L').textContent = parseFloat(sL.value).toFixed(1);
+      document.getElementById('v-C').textContent = sC.value;
+      document.getElementById('v-R').textContent = parseFloat(sR.value).toFixed(1);
+      document.getElementById('v-f').textContent = sF.value;
+
+      const { XL, XC, Z, I } = calcI(f, L, C, R);
+      const f0 = 1 / (2 * Math.PI * Math.sqrt(L * C));
+      const Ipeak = 1 / R;
+      const ratio = Math.min(1, I / Ipeak);
+      const pct = Math.round(ratio * 100);
+
+      document.getElementById('m-XL').textContent = XL.toFixed(1);
+      document.getElementById('m-XC').textContent = XC.toFixed(1);
+      document.getElementById('m-Z').textContent = Z.toFixed(2);
+      document.getElementById('m-I').textContent = I.toFixed(3);
+      document.getElementById('f0-val').textContent = f0.toFixed(1);
+      document.getElementById('f-val').textContent = f.toFixed(0);
+      document.getElementById('df-val').textContent = Math.abs(f - f0).toFixed(1);
+      document.getElementById('pbar-pct').textContent = pct + '%';
+      document.getElementById('pbar-fill').style.width = pct + '%';
+
+      const atRes = ratio > 0.92, close = ratio > 0.55;
+      const barColor = atRes ? '#ffe033' : close ? '#00c4a7' : '#ff4d2e';
+      document.getElementById('pbar-fill').style.background = barColor;
+
+      const statusEl = document.getElementById('pbar-status');
+      if (atRes) { statusEl.textContent = 'RESONANCE: Z = R, maximum current and field strength'; statusEl.style.color = '#ffe033'; }
+      else if (close) { statusEl.textContent = 'Approaching resonance, net reactance is small'; statusEl.style.color = '#00c4a7'; }
+      else { statusEl.textContent = 'Off resonance, large (XL - XC) term limits current'; statusEl.style.color = '#ff4d2e'; }
+
+      const bulbBody = document.getElementById('bulb-body');
+      const fil = document.getElementById('filament'), fil2 = document.getElementById('filament2');
+      if (atRes) { bulbBody.setAttribute('fill', '#fff3b0'); bulbBody.setAttribute('stroke', '#ffe033'); fil.setAttribute('stroke', '#ffcc00'); fil2.setAttribute('stroke', '#ffcc00'); }
+      else if (close) { bulbBody.setAttribute('fill', '#1a3a3a'); bulbBody.setAttribute('stroke', '#00c4a7'); fil.setAttribute('stroke', '#00c4a7'); fil2.setAttribute('stroke', '#00c4a7'); }
+      else { bulbBody.setAttribute('fill', '#1a1a2e'); bulbBody.setAttribute('stroke', '#333'); fil.setAttribute('stroke', '#444'); fil2.setAttribute('stroke', '#444'); }
+
+      const { labels, data } = buildCurve(L, C, R);
+      const di = nearestIdx(labels, f);
+      const driveDots = labels.map((_, i) => i === di ? data[di] : null);
+      const lineC = atRes ? '#ffe033' : close ? '#00c4a7' : '#ff4d2e';
+      const fillC = atRes ? 'rgba(255,224,51,0.08)' : close ? 'rgba(0,196,167,0.07)' : 'rgba(255,77,46,0.06)';
+
+      if (!chart) {
+        chart = new Chart(document.getElementById('rchart'), {
+          type: 'line',
+          data: {
+            labels, datasets: [
+              { label: 'I(f)', data, borderColor: lineC, backgroundColor: fillC, borderWidth: 2, fill: true, pointRadius: 0, tension: 0.3 },
+              { label: 'Drive f', data: driveDots, borderColor: '#378add', pointBackgroundColor: '#378add', pointRadius: labels.map((_, i) => i === di ? 8 : 0), showLine: false }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, animation: { duration: 120 },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `I = ${c.parsed.y.toFixed(4)} A` } } },
+            scales: {
+              x: { ticks: { color: 'rgba(255,255,255,.3)', font: { size: 10 }, maxTicksLimit: 8, callback: (v, i) => parseFloat(labels[i]).toFixed(0) }, grid: { color: 'rgba(255,255,255,.05)' }, title: { display: true, text: 'Frequency (Hz)', color: 'rgba(255,255,255,.3)', font: { size: 12 } } },
+              y: { ticks: { color: 'rgba(255,255,255,.3)', font: { size: 10 }, callback: v => v.toFixed(2) }, grid: { color: 'rgba(255,255,255,.05)' }, title: { display: true, text: 'Current I (A, V=1)', color: 'rgba(255,255,255,.3)', font: { size: 12 } } }
+            }
+          }
+        });
+      } else {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = data;
+        chart.data.datasets[0].borderColor = lineC;
+        chart.data.datasets[0].backgroundColor = fillC;
+        chart.data.datasets[1].data = driveDots;
+        chart.data.datasets[1].pointRadius = labels.map((_, i) => i === di ? 8 : 0);
+        chart.update('none');
+      }
+    }
+
+    [sL, sC, sR, sF].forEach(s => s.addEventListener('input', update));
+    window.addEventListener('load', () => setTimeout(update, 400));
+
+    const navToggle = document.getElementById('nav-toggle');
+    const mobileNav = document.getElementById('mobile-nav');
+    navToggle.addEventListener('click', () => {
+      const open = mobileNav.classList.toggle('open');
+      navToggle.classList.toggle('open', open);
+      navToggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    });
+    document.querySelectorAll('.mob-link').forEach(a => {
+      a.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+        navToggle.classList.remove('open');
+        navToggle.setAttribute('aria-label', 'Open navigation menu');
+      });
+    });
+  </script>
+</body>
+
+</html>
